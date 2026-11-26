@@ -211,7 +211,7 @@ export async function pranoKerkese(
         AND u.vende_lira > 0
       RETURNING u.id
     ),
-    pranimi AS (
+       pranimi AS (
       UPDATE kerkesat_udhetimit k
       SET status = 'e pranuar', pranuar_me = NOW()
       FROM kandidat c
@@ -222,6 +222,20 @@ export async function pranoKerkese(
         k.id,
         k.udhetar_id AS "udhetarId",
         k.status
+    ),
+    njoftimi AS (
+      INSERT INTO njoftimet (
+        kerkesa_id,
+        marresi_id,
+        lloji
+      )
+      SELECT
+        p.id,
+        p."udhetarId",
+        'kerkesa_pranuar'
+      FROM pranimi p
+      ON CONFLICT (kerkesa_id) DO NOTHING
+      RETURNING id
     )
     SELECT
       p.id,
