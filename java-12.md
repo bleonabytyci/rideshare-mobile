@@ -10,17 +10,20 @@ Pranimi dhe zbritja e vendeve realizohen ne nje operacion te mbrojtur ne databaz
 
 Gjithashtu, para pranimit kontrollohet nese kerkesa eshte tashme e pranuar. Kjo parandalon zbritjen e dyte te vendit kur i njejti veprim perseritet.
 
-Fshehja e butonit nuk mjafton, sepse perdoruesi mund ta therrase API-ne edhe jashte nderfaqes. Prandaj kontrolli duhet te behet ne server.
+Fshehja e butonit nuk mjafton, sepse perdoruesi mund ta therrase API-ne edhe jashte nderfaqes. Prandaj kontrolli behet ne server.
 
 ## Pergatitja
 
-Testet u realizuan ne ambientin lokal te projektit RideShare, duke perdorur dy sesione te ndara te shfletuesit:
+Testet u realizuan ne ambientin lokal te projektit RideShare, duke perdorur llogari ekzistuese dhe te dhena fiktive per testim.
 
-- Sesioni i pare: perdoruesi me rolin udhetar.
-- Sesioni i dyte: perdoruesi me rolin shofer.
-- U perdoren udhetimet testuese me ID 1 dhe 5.
+- Per testet e para u perdoren udhetimet me ID 1 dhe 5.
 - Udhetimi 5 kishte fillimisht 1 vend te lire.
 - Udhetimi 1 kishte 2 vende te lira dhe nje shofer tjeter si pronar.
+- Per testin e konkurrences u krijua udhetimi testues me ID 6.
+- Udhetimi 6 kishte 1 vend te lire dhe dy kerkesa te ndryshme ne pritje.
+- Kerkesat testuese kishin ID 5 dhe 6, me udhetare fiktive `JAVA12-TEST-A` dhe `JAVA12-TEST-B`.
+
+Per testet u perdoren sesione te ndara te shfletuesit kur ishte e nevojshme. Per testin e konkurrences, dy thirrjet API u nisen njekohesisht nga sesioni i shoferit pronar.
 
 Nuk u publikuan kredenciale, cookies apo token-e.
 
@@ -30,7 +33,6 @@ Nuk u publikuan kredenciale, cookies apo token-e.
 
 - ID e udhetimit: `5`.
 - ID e kerkeses: `3`.
-- Shoferi pronar: perdoruesi i kycur si shofer.
 - Vendet para pranimit: `1`.
 - Vendet pas pranimit: `0`.
 
@@ -76,17 +78,65 @@ Verifikimi ne databaze tregoi:
 
 Ky test vertetoi se nje shofer qe nuk eshte pronar nuk mund ta pranoje kerkesen, edhe nese e thirr API-ne drejtpersedrejti.
 
-**Testet e tjera te validimit:**
-
-Testet me sesion te munguar dhe me ID te pavlefshme nuk u realizuan ende.
-
 ### Rasti 3 · Vendi i fundit, vetem nje fitues
 
-Ky test nuk u realizua ende me dy kerkesa te ndryshme dhe dy thirrje paralele.
+Per kete test krijova nje udhetim fiktiv me ID `6`, me vetem nje vend te lire dhe dy kerkesa te ndryshme ne pritje.
 
-Nuk u paraqit nje rezultat i sajuar. Testimi i pranimit te perseritur te se njejtes kerkese nuk eshte i njejte me testimin e dy udhetareve qe konkurrojne per vendin e fundit.
+Gjendja fillestare ne databaze ishte:
 
-Per kete arsye, nuk mund te konfirmoj ende rezultatin e proves se konkurrences.
+- Udhetimi: `6`.
+- Vende te lira: `1`.
+- Kerkesa e pare: `5`, statusi `ne pritje`.
+- Kerkesa e dyte: `6`, statusi `ne pritje`.
+
+Nga sesioni i shoferit pronar, nisa dy kerkesa per pranim njekohesisht, duke perdorur `Promise.all` ne Console te shfletuesit.
+
+Rezultatet reale nga API-ja ishin:
+
+- Kerkesa `5`: HTTP `200` – u pranua.
+- Kerkesa `6`: HTTP `409` – u refuzua.
+
+Pas perfundimit te dy thirrjeve, kontrollova databazen ne Neon.
+
+Rezultati perfundimtar ishte:
+
+- Udhetimi `6` kishte `0` vende te lira.
+- Kerkesa `5` kishte statusin `e pranuar`.
+- Kerkesa `6` mbeti me statusin `ne pritje`.
+
+Ky test vertetoi se dy kerkesa te ndryshme mund te konkurrojne per vendin e fundit, por vetem njera pranohet. Vendet nuk behen negative dhe nuk ndodhin dy pranime per nje vend.
+
+### Testet shtese te validimit
+
+**ID e pavlefshme**
+
+Dergoja API-se nje kerkese me ID `abc`.
+
+Rezultati:
+- HTTP `400 Bad Request`.
+- Mesazhi: `ID-ja e kërkesës nuk është e vlefshme.`
+
+Serveri e refuzoi kerkesen per shkak te formatit te gabuar te ID-se.
+
+**Pa sesion te vlefshem**
+
+Dergoja kerkesen pa cookies te sesionit, duke perdorur `credentials: "omit"`.
+
+Rezultati:
+- HTTP `401 Unauthorized`.
+- Mesazhi: `Hyr në llogari.`
+
+Kjo vertetoi se serveri nuk lejon pranimin pa nje perdorues te identifikuar.
+
+**Pranimi kur nuk ka vende te lira**
+
+Provova te pranoja kerkesen e dyte te udhetimit `6`, pasi vendi i vetem ishte zene.
+
+Rezultati:
+- HTTP `409 Conflict`.
+- Mesazhi: `Nuk ka vende të lira për ta pranuar kërkesën.`
+- Kerkesa mbeti `ne pritje`.
+- Vendet mbeten `0`.
 
 ## Ku gjendet puna
 
@@ -104,25 +154,31 @@ Aplikacioni u testua lokalisht. Nuk po vendos link publik, sepse nuk kam konfirm
 
 ## Prova me kolegun
 
-Prova me kolegun nuk eshte realizuar ende. Nuk kam rezultat per te raportuar ne kete seksion.
+Testi i konkurrences u realizua me dy kerkesa te ndryshme testuese, te nisura njekohesisht nga sesioni i shoferit pronar.
+
+Prova me kolegun ne dy sesione te ndara nuk u realizua. Per kete arsye, nuk paraqes rezultat te pakonfirmuar per kete pjese.
 
 ## Kufizimi dhe permiresimi
 
-Gjate ketij ushtrimi u vertetuan pranimi i vlefshem, moszbritja e dyte e vendit gjate pranimit te perseritur dhe refuzimi i nje shoferi qe nuk eshte pronar.
+Gjate ketij ushtrimi u vertetuan:
 
-Mbeten per t'u testuar:
-- Kerkesa pa sesion te vlefshem.
-- ID-te e pavlefshme.
-- Pranimi kur nuk ka vende te lira.
-- Dy kerkesa te ndryshme qe konkurrojne njekohesisht per nje vend te fundit.
-- Prova me kolegun.
+- Pranimi i vlefshem nga shoferi pronar.
+- Refuzimi i nje shoferi qe nuk eshte pronar.
+- Moszbritja e dyte e vendit gjate pranimit te perseritur.
+- Refuzimi i ID-se se pavlefshme.
+- Refuzimi i kerkeses pa sesion.
+- Refuzimi i pranimit kur nuk ka vende.
+- Mbrojtja ndaj dy kerkesave qe konkurrojne per vendin e fundit.
 
-Permiresimi i ardhshem eshte testimi i konkurrences me dy kerkesa te ndryshme dhe verifikimi i gjendjes perfundimtare ne databaze.
+Permiresim i ardhshem mbetet prova me kolegun ne dy sesione te ndara dhe testimi shtese me renditje te ndryshme te thirrjeve.
 
 ## Ndihma nga AI (Artificial Intelligence – inteligjence artificiale)
-E perdora Chatin per disa gjera qe nuk me funksiononin.
+
+E perdora ChatGPT per ndihme ne kuptimin e disa pjeseve te kodit, zgjidhjen e problemeve dhe pergatitjen e testeve.
 
 Rezultatet u verifikuan praktikisht duke perdorur aplikacionin lokal, API-ne nga Console e shfletuesit dhe Neon SQL Editor. Pergjigjet e serverit u krahasuan me gjendjen reale te ruajtur ne databaze.
+
+Gjithashtu, u ekzekutuan komandat `npm run lint` dhe `npm run build`, te cilat perfunduan me sukses.
 
 ## Pas dorezimit te pare
 
