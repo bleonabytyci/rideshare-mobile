@@ -292,3 +292,7 @@ main {
     right: 12px;
   }
 }
+/* Java 13 - Stabiliteti i pamjes */
+.kerkesat {
+  min-height: 180px;
+}
