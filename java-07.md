@@ -1,13 +1,10 @@
 # Java 7 – Provo, korrigjo dhe shpjego RideShare-in
 
-## Rasti im
+## Rasti im (P7-985, GitHub: bleonabytyci)
 
-**Kodi personal:** P7-985
+Rasti i zgjedhur: Rasti 2 – Udhetimi pa vende te lira.
 
-**GitHub:** bleonabytyci
-**Rasti i zgjedhur:** Rasti 2 – Udhetimi pa vende te lira.
-
-**Te dhenat personale te rastit:**
+Te dhenat personale te rastit:
 - Nisja: Ferizaj
 - Destinacioni: AAB
 - Ora fillestare: 10:05
@@ -22,7 +19,7 @@ Mendoj se kur udhetimi ka 0 vende te lira, perdoruesi nuk duhet te mund te kerko
 
 Per kete rast zgjodha te sqaroj tekstin e faqes se kerkeses, qe perdoruesi ta kuptoje se veprimi eshte vetem demonstrim dhe nuk krijon rezervim real. Gjithashtu kontrollova sjelljen kur udhetimi nuk ka vende te lira dhe kur hapet nje ID qe nuk ekziston.
 
-## Dy problemet
+## Dy probleme (1. dhe 2.)
 
 1. Ne `aplikacioni/src/app/udhetimi/[id]/kerkesa/page.tsx`, titulli "Simulim: Ne pritje" mund te kuptohej sikur kerkesa ishte derguar dhe priste pergjigje. Teksti poshte thoshte se nuk dergohej, por titulli krijonte paqartesi.
 
@@ -30,35 +27,37 @@ Per kete rast zgjodha te sqaroj tekstin e faqes se kerkeses, qe perdoruesi ta ku
 
 ## Korrigjimi (arsyeja)
 
-**Skedari:** `aplikacioni/src/app/udhetimi/[id]/kerkesa/page.tsx`
+Skedari: aplikacioni/src/app/udhetimi/[id]/kerkesa/page.tsx
 
-Ndryshova titullin ne "Kerkese vetem per demonstrim" dhe sqarova se kerkesa nuk u dergua dhe nuk u ruajt. Arsyeja ishte te dallohej qarte simulimi nga nje kerkese ose rezervim real dhe te shmangej pershtypja se veprimi kishte perfunduar.
+Korrigjimi: Ndryshova titullin ne "Kerkese vetem per demonstrim" dhe sqarova se kerkesa nuk u dergua dhe nuk u ruajt.
+
+Arsyeja: Te dallohej qarte simulimi nga nje kerkese ose rezervim real dhe te shmangej pershtypja se veprimi kishte perfunduar.
 
 Problemi i dyte u shenua, por nuk u ndryshua. Rruga e mesiperme eshte skedar burimor brenda projektit dhe ekziston ne repository.
 
-## Prova 1
+## Prova 1 (Hapat, Pritshmeria, Vëzhgimi)
 
-**Hapat:** Nga lista hapa Feriz – AAB (ID 4), pastaj zgjodha "Kerko vend".
+Hapat: Nga lista hapa Feriz – AAB (ID 4), pastaj zgjodha "Kerko vend".
 
-**Pritshmeria:** Te shfaqen te dhenat e udhetimit dhe te sqarohet se veprimi eshte simulim, jo kerkese reale.
+Pritshmeria: Te shfaqen te dhenat e udhetimit dhe te sqarohet se veprimi eshte simulim, jo kerkese reale.
 
-**Vëzhgimi:** U shfaqen ora 10:05 dhe 2 vende. Faqja shfaqi "Kerkese vetem per demonstrim" dhe "Kerkesa per Ferizaj nuk u dergua dhe nuk u ruajt".
+Vëzhgimi: U shfaqen ora 10:05 dhe 2 vende. Faqja shfaqi "Kerkese vetem per demonstrim" dhe "Kerkesa per Ferizaj nuk u dergua dhe nuk u ruajt".
 
-## Prova 2
+## Prova 2 (Hapat, Pritshmeria, Vëzhgimi)
 
-**Hapat:** Hapa udhetimin Lipjan – AAB (ID 3), pastaj provova edhe faqen e kerkeses.
+Hapat: Hapa udhetimin Lipjan – AAB (ID 3), pastaj provova edhe faqen e kerkeses.
 
-**Pritshmeria:** Kur ka 0 vende, perdoruesi nuk duhet te mund te kerkoje vend.
+Pritshmeria: Kur ka 0 vende, perdoruesi nuk duhet te mund te kerkoje vend.
 
-**Vëzhgimi:** Detajet shfaqen me 0 vende dhe butoni "Nuk ka vende te lira" eshte i caktivizuar. Faqja e kerkeses shfaq "Nuk ka vende te lira".
+Vëzhgimi: Detajet shfaqen me 0 vende dhe butoni "Nuk ka vende te lira" eshte i caktivizuar. Faqja e kerkeses shfaq "Nuk ka vende te lira".
 
-## Prova 3
+## Prova 3 (Hapat, Pritshmeria, Vëzhgimi)
 
-**Hapat:** Hapa `/udhetimi/999999`.
+Hapat: Hapa `/udhetimi/999999`.
 
-**Pritshmeria:** Te shfaqet mesazh i qarte dhe lidhje per t'u kthyer te lista.
+Pritshmeria: Te shfaqet mesazh i qarte dhe lidhje per t'u kthyer te lista.
 
-**Vëzhgimi:** U shfaq "Udhëtimi nuk u gjet" dhe lidhja "Kthehu te lista".
+Vëzhgimi: U shfaq "Udhëtimi nuk u gjet" dhe lidhja "Kthehu te lista".
 
 ## Ndihma nga AI
 
