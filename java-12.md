@@ -174,7 +174,7 @@ Permiresim i ardhshem mbetet prova me kolegun ne dy sesione te ndara dhe testimi
 
 ## Ndihma nga AI (Artificial Intelligence – inteligjence artificiale)
 
-E perdora ChatGPT per ndihme ne kuptimin e disa pjeseve te kodit, zgjidhjen e problemeve dhe pergatitjen e testeve.
+E perdora ChatGPT per ndihme ne kuptimin e disa pjeseve te kodit.
 
 Rezultatet u verifikuan praktikisht duke perdorur aplikacionin lokal, API-ne nga Console e shfletuesit dhe Neon SQL Editor. Pergjigjet e serverit u krahasuan me gjendjen reale te ruajtur ne databaze.
 
